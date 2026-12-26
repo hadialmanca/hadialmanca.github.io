@@ -1003,6 +1003,8 @@ if(TK.ad())basla();else{
 }
 const _rx=runX;runX=function(){if(xs&&xs.q>=xq.length&&!xs.tk){xs.tk=1;const ad={atolye:'Cümle atölyesi',fehler:'Hatayı düzelt',bau:'Cümleyi kur'}[exX]||exX;
   TK.skor('A2 Sprechen · '+ad,1,xs.ok,xs.n)}return _rx.apply(this,arguments)};
+const _er=exResult;exResult=function(s,again,back){if(s&&s.n&&!s.tk){s.tk=1;const iki=s===exScore2,m=iki?exMode2:exMode,ad={find:'Doğru soruyu bul',fw:'Soru kelimesini seç',grow:'Cevabı büyüt',kw:'Hangi ipucu?',pq:'Prüfer sorusuna cevap',sort:'Cümleyi kur'}[m]||m;
+  TK.skor('A2 Sprechen · Teil '+(iki?2:1)+' · '+ad,1,s.ok,s.n)}return _er.apply(this,arguments)};
 const sinav=()=>TK.giris(U,'sınav denemesi');
 const _e1=endSim;endSim=function(){sinav();return _e1.apply(this,arguments)};
 const _e2=endSim2;endSim2=function(){sinav();return _e2.apply(this,arguments)};
