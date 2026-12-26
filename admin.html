@@ -185,6 +185,37 @@
     <div class="subtitle">Tüm öğrencilerin tüm temalardaki quiz sonuçları ve kart tamamlama kayıtları</div>
   </header>
 
+  <div class="panel">
+    <div class="panel-head">
+      <h3>⚠️ Hata Bildirimleri <span id="hata-sayi"></span></h3>
+      <div>
+        <label style="font-size:13.5px;margin-right:10px;"><input type="checkbox" id="hata-hepsi"> Düzeltilenleri de göster</label>
+        <button class="btn refresh-btn" id="hata-yenile">🔄 Yenile</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Tarih</th><th>Öğrenci</th><th>Yer</th><th>Bildirilen hata</th><th>İşlem</th></tr></thead>
+        <tbody id="hata-tbody"></tbody>
+      </table>
+    </div>
+    <div id="hata-empty" class="empty-msg" style="display:none;"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>👥 Girişler (A2 Sprechen ve A2 Kelimeler)</h3>
+      <button class="btn refresh-btn" id="giris-yenile">🔄 Yenile</button>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Öğrenci</th><th>Kelimeler</th><th>Sprechen</th><th>Sınav denemesi</th><th>Son giriş</th></tr></thead>
+        <tbody id="giris-tbody"></tbody>
+      </table>
+    </div>
+    <div id="giris-empty" class="empty-msg" style="display:none;"></div>
+  </div>
+
   <div class="stat-cards" id="stat-cards"></div>
 
   <div class="panel">
@@ -293,21 +324,32 @@
 </div>
 
 <script>
-const ADMIN_PASSWORD = "hocam2026";
+let adminSifre = '';
 const API_URL = "https://script.google.com/macros/s/AKfycbyGZWVGtjDukKHizQagXYXDJ8m4tNtrBiLMb8X5ootsy-WzkaNQHzew3k7wrUwkAnM4fA/exec";
 
 const $ = sel => document.querySelector(sel);
 
 $("#pw-submit").addEventListener("click", checkPassword);
 $("#pw-input").addEventListener("keydown", e => { if (e.key === "Enter") checkPassword(); });
-function checkPassword(){
+async function checkPassword(){
   const val = $("#pw-input").value;
-  if (val === ADMIN_PASSWORD){
+  if (!val) return;
+  const err = $("#pw-error"), btn = $("#pw-submit");
+  err.style.display = "none";
+  btn.disabled = true; btn.textContent = "Kontrol ediliyor...";
+  adminSifre = val;
+  const res = await apiCall("adminGiris", {});
+  btn.disabled = false; btn.textContent = "Giriş Yap";
+  if (res && res.ok){
     $("#pw-gate").style.display = "none";
     $("#main-content").style.display = "block";
     loadAll();
+    loadHatalar();
+    loadGirisler();
   } else {
-    $("#pw-error").style.display = "block";
+    adminSifre = '';
+    err.textContent = !res ? "Sunucuya ulaşılamadı." : (res.hata || "Sunucu henüz güncellenmemiş.");
+    err.style.display = "block";
   }
 }
 
@@ -316,7 +358,7 @@ async function apiCall(action, payload){
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+      body: JSON.stringify(Object.assign({ action: action, sifre: adminSifre }, payload || {}))
     });
     return await res.json();
   }catch(e){
@@ -326,7 +368,7 @@ async function apiCall(action, payload){
 }
 
 function escapeHtml(s){
-  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
 
 // "sitzen (oturmak)" gibi girdileri, parantez içinde virgül olsa bile doğru ayırır
@@ -728,6 +770,75 @@ $("#filter-quiz").addEventListener("change", renderResults);
 $("#group-filter").addEventListener("change", ()=>{ renderStudents(); renderResults(); });
 $("#refresh-btn").addEventListener("click", loadAll);
 $("#export-btn").addEventListener("click", exportCsv);
+
+// ---------- HATA BİLDİRİMLERİ ----------
+let hatalar = [];
+async function loadHatalar(){
+  const res = await apiCall("hataListesi", {});
+  if (!res || !res.ok){
+    $("#hata-tbody").innerHTML = "";
+    $("#hata-empty").textContent = "Liste yüklenemedi.";
+    $("#hata-empty").style.display = "block";
+    return;
+  }
+  hatalar = res.records || [];
+  renderHatalar();
+}
+function renderHatalar(){
+  const acik = hatalar.filter(h => h.durum !== "düzeltildi");
+  const list = $("#hata-hepsi").checked ? hatalar : acik;
+  $("#hata-sayi").textContent = acik.length ? "(" + acik.length + " açık)" : "";
+  $("#hata-empty").textContent = "Açık hata bildirimi yok.";
+  $("#hata-empty").style.display = list.length ? "none" : "block";
+  const wrap = 'style="white-space:normal;min-width:220px;"';
+  $("#hata-tbody").innerHTML = list.map(h => `<tr>
+    <td>${escapeHtml(formatTarih(h.tarih))}</td>
+    <td>${escapeHtml(h.ad || "—")}</td>
+    <td ${wrap}>${escapeHtml(h.yer)}</td>
+    <td ${wrap}>${escapeHtml(h.metin)}</td>
+    <td>
+      <button class="detail-btn" data-hata="${escapeHtml(h.id)}" data-is="durum">${h.durum === "düzeltildi" ? "↩️ Yeniden aç" : "✅ Düzeltildi"}</button>
+      <button class="detail-btn" data-hata="${escapeHtml(h.id)}" data-is="sil">🗑️ Sil</button>
+    </td>
+  </tr>`).join("");
+}
+$("#hata-yenile").addEventListener("click", loadHatalar);
+$("#hata-hepsi").addEventListener("change", renderHatalar);
+$("#hata-tbody").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-hata]");
+  if (!btn) return;
+  const h = hatalar.find(x => x.id === btn.dataset.hata);
+  if (btn.dataset.is === "sil"){
+    if (!confirm("Bu bildirim kalıcı olarak silinsin mi?")) return;
+    await apiCall("hataSil", { id: h.id });
+  } else {
+    await apiCall("hataDurum", { id: h.id, durum: h.durum === "düzeltildi" ? "açık" : "düzeltildi" });
+  }
+  loadHatalar();
+});
+
+// ---------- GİRİŞLER ----------
+async function loadGirisler(){
+  const res = await apiCall("girisListesi", {});
+  const bos = $("#giris-empty");
+  const kayit = (res && res.ok && res.records) ? res.records : [];
+  bos.textContent = !res || !res.ok ? "Liste yüklenemedi." : "Henüz giriş yok.";
+  bos.style.display = kayit.length ? "none" : "block";
+  const kisi = {};
+  kayit.forEach(r => {
+    const k = r.ad.trim().toLocaleLowerCase("tr");
+    const p = kisi[k] || (kisi[k] = { ad: r.ad.trim(), kelime: 0, sprechen: 0, sinav: 0, son: "" });
+    if (r.tur === "sınav denemesi") p.sinav++;
+    else if (r.uygulama === "A2 Kelimeler") p.kelime++;
+    else p.sprechen++;
+    if (r.tarih > p.son) p.son = r.tarih;
+  });
+  $("#giris-tbody").innerHTML = Object.values(kisi).sort((a,b) => b.son.localeCompare(a.son)).map(p => `<tr>
+    <td>${escapeHtml(p.ad)}</td><td>${p.kelime}</td><td>${p.sprechen}</td><td>${p.sinav}</td>
+    <td>${escapeHtml(new Date(p.son).toLocaleString("tr-TR", { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Istanbul" }))} (TR)</td>
+  </tr>`).join("");
+}
+$("#giris-yenile").addEventListener("click", loadGirisler);
 </script>
 </body>
 </html>

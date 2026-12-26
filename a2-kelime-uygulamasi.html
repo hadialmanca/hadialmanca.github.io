@@ -418,5 +418,29 @@ function init(){
 }
 init();
 </script>
+<script>
+/* Öğretmen takibi: ad, giriş ve skor kaydı. İki uygulama aynı adı kullanır. */
+const TK={url:'https://script.google.com/macros/s/AKfycbyGZWVGtjDukKHizQagXYXDJ8m4tNtrBiLMb8X5ootsy-WzkaNQHzew3k7wrUwkAnM4fA/exec',key:'kelime_sepeti_student_name',
+ ad(){try{return (localStorage.getItem(this.key)||'').trim()}catch(e){return this._ad||''}},
+ yaz(a){this._ad=a;try{localStorage.setItem(this.key,a)}catch(e){}},
+ post(o){try{fetch(this.url,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{})}catch(e){}},
+ giris(uyg,tur){const ad=this.ad();if(!ad)return;if(tur==='giriş'){try{if(sessionStorage.getItem('tk_'+uyg)===ad)return;sessionStorage.setItem('tk_'+uyg,ad)}catch(e){}}
+  this.post({action:'girisKaydet',ad,uygulama:uyg,tur})},
+ skor(thema,quizSet,score,total,wrong){const ad=this.ad();if(!ad||!total)return;const pct=Math.round(score*100/total),
+  grade=pct>=85?'Pekiyi 🏆':pct>=70?'İyi 👍':pct>=55?'Orta 🙂':pct>=45?'Geçer 📘':'Tekrar Çalış 💪';
+  this.post({action:'completeQuiz',name:ad,thema,date:new Date().toISOString().slice(0,10),quizSet,direction:'de-tr',score,total,pct,grade,wrongWords:wrong||''})}};
+(function(){
+const U='A2 Kelimeler';
+let dogru=0,toplam=0,yanlis=[];
+TK.giris(U,'giriş');
+const _sn=submitName;submitName=function(){_sn.apply(this,arguments);TK.giris(U,'giriş')};
+/* her 10 quiz sorusu bir tur sayılır */
+const _aq=answerQuiz;answerQuiz=function(el,chosen){
+ if(el.classList.contains('disabled'))return;const w=currentWord;_aq.apply(this,arguments);
+ toplam++;if(chosen===w.tr)dogru++;else yanlis.push(w.de.replace(/[(),]/g,' ').trim()+' ('+w.tr.replace(/[()]/g,'')+')');
+ if(toplam>=10){TK.skor('A2 Kelimeler · '+(currentCat==='all'?'Tüm Kelimeler':currentCat),1,dogru,toplam,yanlis.join(', '));dogru=toplam=0;yanlis=[]}
+};
+})();
+</script>
 </body>
 </html>

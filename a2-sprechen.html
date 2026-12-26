@@ -981,5 +981,33 @@ q('#hb-gonder').onclick=async()=>{
 };
 })();
 </script>
+<script>
+/* Öğretmen takibi: ad, giriş ve skor kaydı. İki uygulama aynı adı kullanır. */
+const TK={url:'https://script.google.com/macros/s/AKfycbyGZWVGtjDukKHizQagXYXDJ8m4tNtrBiLMb8X5ootsy-WzkaNQHzew3k7wrUwkAnM4fA/exec',key:'kelime_sepeti_student_name',
+ ad(){try{return (localStorage.getItem(this.key)||'').trim()}catch(e){return this._ad||''}},
+ yaz(a){this._ad=a;try{localStorage.setItem(this.key,a)}catch(e){}},
+ post(o){try{fetch(this.url,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{})}catch(e){}},
+ giris(uyg,tur){const ad=this.ad();if(!ad)return;if(tur==='giriş'){try{if(sessionStorage.getItem('tk_'+uyg)===ad)return;sessionStorage.setItem('tk_'+uyg,ad)}catch(e){}}
+  this.post({action:'girisKaydet',ad,uygulama:uyg,tur})},
+ skor(thema,quizSet,score,total,wrong){const ad=this.ad();if(!ad||!total)return;const pct=Math.round(score*100/total),
+  grade=pct>=85?'Pekiyi 🏆':pct>=70?'İyi 👍':pct>=55?'Orta 🙂':pct>=45?'Geçer 📘':'Tekrar Çalış 💪';
+  this.post({action:'completeQuiz',name:ad,thema,date:new Date().toISOString().slice(0,10),quizSet,direction:'de-tr',score,total,pct,grade,wrongWords:wrong||''})}};
+(function(){
+const U='A2 Sprechen';
+const basla=()=>TK.giris(U,'giriş');
+if(TK.ad())basla();else{
+ const d=document.createElement('div');d.id='tk-gate';d.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+ d.innerHTML='<form style="background:#fff;color:#1f2937;border-radius:16px;padding:20px;width:100%;max-width:380px"><b style="font-size:19px">Merhaba! Adın ne?</b><p style="font-size:13.5px;color:#6b7280;margin:6px 0">Adın ve alıştırma skorların öğretmenine gönderilir.</p><input maxlength="60" required placeholder="Adın ve soyadının ilk harfi" style="width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:10px;padding:11px;font-size:16px;background:#fff;color:#1f2937"><button style="width:100%;margin-top:12px;border:0;border-radius:10px;padding:12px;font-weight:700;font-size:16px;background:#c2410c;color:#fff;cursor:pointer">Başla</button></form>';
+ document.body.appendChild(d);
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const a=d.querySelector('input').value.trim();if(!a)return;TK.yaz(a);d.remove();basla()};
+}
+const _rx=runX;runX=function(){if(xs&&xs.q>=xq.length&&!xs.tk){xs.tk=1;const ad={atolye:'Cümle atölyesi',fehler:'Hatayı düzelt',bau:'Cümleyi kur'}[exX]||exX;
+  TK.skor('A2 Sprechen · '+ad,1,xs.ok,xs.n)}return _rx.apply(this,arguments)};
+const sinav=()=>TK.giris(U,'sınav denemesi');
+const _e1=endSim;endSim=function(){sinav();return _e1.apply(this,arguments)};
+const _e2=endSim2;endSim2=function(){sinav();return _e2.apply(this,arguments)};
+new MutationObserver(()=>{const h=document.querySelector('#view h2');if(h&&h.textContent==='Fertig!'&&part==='3'&&!h.dataset.tk){h.dataset.tk=1;sinav()}}).observe(document.querySelector('#view'),{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
