@@ -1350,9 +1350,7 @@ function showCardCompletionBanner(count){
   const banner = document.createElement("div");
   banner.id = "card-complete-banner";
   banner.className = "resume-banner";
-  const waMsg = "Merhaba! Ben " + student.name + ". \"" + CONFIG.THEMA + "\" konusundaki kartlar bölümünü " + count + ". kez bitirdim. (" + student.date + ")";
-  banner.innerHTML = "🎉 Kartlar bölümünü <b>" + count + ". kez</b> bitirdin! " +
-    '<a class="whatsapp-btn" style="margin-left:8px;padding:6px 14px;font-size:13px;" href="https://wa.me/?text=' + encodeURIComponent(waMsg) + '" target="_blank">📤 Hocama Bildir</a>';
+  banner.innerHTML = "🎉 Kartlar bölümünü <b>" + count + ". kez</b> bitirdin! ";
   const stage = document.querySelector(".card-stage");
   stage.parentNode.insertBefore(banner, stage);
   setTimeout(()=>{ if (banner.parentNode) banner.remove(); }, 15000);
@@ -1454,7 +1452,7 @@ function showQuizSelect(){
   storageAvailable = apiConfigured();
   $("#storage-note").textContent = storageAvailable
     ? "✔ Sonuçların ve ilerlemen kaydediliyor — istediğin zaman kaldığın yerden devam edebilirsin."
-    : "Not: Öğretmenin henüz sonuç kaydını aktif etmedi; quiz'i tek oturumda bitirmen gerekiyor. Sonucu bitince WhatsApp butonuyla gönderebilirsin.";
+    : "Not: Öğretmenin henüz sonuç kaydını aktif etmedi; quiz'i tek oturumda bitirmen gerekiyor.";
 }
 
 async function saveQuizProgress(){
@@ -1612,17 +1610,10 @@ function renderQuizResult(){
         '<button class="btn btn-know" id="quiz-restart">🔄 Bu Quizi Tekrarla</button>' +
         '<button class="btn btn-nav" id="quiz-back-to-select">◀ Başka Quiz Seç</button>' +
       '</div>' +
-      '<div style="margin-top:14px;">' +
-        '<a class="whatsapp-btn" id="whatsapp-share" href="#" target="_blank" rel="noopener">📤 Sonucu WhatsApp\'tan Gönder</a>' +
-      '</div>' +
     '</div>';
 
   $("#quiz-restart").addEventListener("click", startQuiz);
   $("#quiz-back-to-select").addEventListener("click", showQuizSelect);
-  $("#whatsapp-share").addEventListener("click", (e)=>{
-    e.preventDefault();
-    window.open(buildWhatsAppLink(pct, total, grade), "_blank");
-  });
 
   logAttempt(pct, total, grade);
 }
