@@ -91,12 +91,21 @@
   @media (max-width:1400px){ .grid{grid-template-columns:repeat(5,1fr);} }
   @media (max-width:820px){ .grid{grid-template-columns:repeat(2,1fr);} }
   @media (max-width:480px){ .grid{grid-template-columns:1fr;} .card-icon{font-size:60px;} }
-  .sprechen-btn{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:18px; max-width:760px; margin:26px auto 0; padding:20px 26px; background:var(--pink); color:#fff; border-radius:20px; text-decoration:none; text-align:center; box-shadow:0 10px 0 #8E123F;}
-  .sprechen-btn:active{transform:translateY(4px); box-shadow:0 6px 0 #8E123F;}
-  .sprechen-btn b{display:block; font-family:'Baloo 2',sans-serif; font-size:clamp(20px,4.5vw,28px);}
-  .sprechen-btn small{display:block; font-size:15px;}
-  .sp-icon{font-size:52px; line-height:1;}
-  .sp-go{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:18px; background:#fff; color:#8E123F; padding:10px 24px; border-radius:12px;}
+  .sec{display:flex; align-items:center; gap:16px; margin:34px 0 14px; color:#F4C2D9; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:22px;}
+  .sec::after{content:''; flex:1; height:2px; background:rgba(244,194,217,.25);}
+  .hero{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; padding:22px 30px; border-radius:20px; background:#FBF3DC; box-shadow:0 12px 0 #D4A445; color:#3d1466; text-decoration:none;}
+  .hero:active{transform:translateY(4px); box-shadow:0 8px 0 #D4A445;}
+  .hero-main{display:flex; align-items:center; gap:18px;}
+  .hero-icon{font-size:58px; line-height:1;}
+  .hero b{display:block; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:clamp(21px,4.5vw,28px); line-height:1.25;}
+  .hero small{display:block; font-size:15px;}
+  .hero-parts{display:flex; flex-wrap:wrap; gap:12px;}
+  .hero-parts span{background:#fff; border:2px solid #D4A445; border-radius:12px; padding:6px 16px; text-align:center;}
+  .hero-parts b{font-size:17px;}
+  .hero-parts small{font-size:13px;}
+  .hero-go{font-family:'Baloo 2',sans-serif; font-weight:800; background:#3d1466; color:#fff; padding:12px 30px; border-radius:12px;}
+  .sec + .hero + .grid{margin-top:34px;}
+  @media (max-width:600px){ .hero{justify-content:center; text-align:center; padding:18px 14px;} .hero-main{flex-direction:column; gap:6px;} .hero-parts{justify-content:center;} }
 </style>
 </head>
 <body>
@@ -106,14 +115,21 @@
   <header>
     <div class="basket">🧺</div>
     <h1>Hadi Almanca Kelime Sepeti</h1>
-    <div class="subtitle">Goethe A2 Kelime Çalışması — Kartlar + Quiz</div>
-    <div class="prompt">👇 Hangi konuyu çalışmak istersin?</div>
+    <div class="subtitle">Goethe A2 — Konuşma Sınavı ve Kelime Çalışması</div>
+    <div class="prompt">👇 Ne çalışmak istersin?</div>
   </header>
 
-  <a class="sprechen-btn" href="a2-sprechen.html">
-    <span class="sp-icon">🗣️</span>
-    <span><b>A2 Sprechen · Konuşma Sınavı</b><small>Teil 1, 2 ve 3 · Sınava hazırlık</small></span>
-    <span class="sp-go">Başla →</span>
+  <h2 class="sec">🎤 Konuşma Sınavı</h2>
+  <a class="hero" href="a2-sprechen.html">
+    <span class="hero-main"><span class="hero-icon">🎤</span><span><b>Goethe A2 Sprechen</b><small>Konuşma sınavına hazırlık</small></span></span>
+    <span class="hero-parts"><span><b>Teil 1</b><small>Fragen zur Person</small></span><span><b>Teil 2</b><small>Von sich erzählen</small></span><span><b>Teil 3</b><small>Etwas planen</small></span></span>
+    <span class="hero-go">Başla →</span>
+  </a>
+
+  <h2 class="sec">📚 Kelime Çalışması</h2>
+  <a class="hero" href="a2-kelime-uygulamasi.html">
+    <span class="hero-main"><span class="hero-icon">🧺</span><span><b>Goethe A2 Tüm Kelimeler</b><small>766 kelime · 20 konu karışık</small></span></span>
+    <span class="hero-go">Başla →</span>
   </a>
 
   <div class="grid">
@@ -286,10 +302,6 @@
       <a class="card-btn" href="a2-soru-cevap.html">Başla →</a>
     </div>
 
-  </div>
-
-  <div style="text-align:center; margin-top:30px;">
-    <a class="card-btn" style="background:var(--violet); box-shadow:0 5px 0 #4A148C;" href="a2-kelime-uygulamasi.html">🎲 Tüm Kategorilerle Karışık Çalış</a>
   </div>
 
   <footer>Hadi Almanca — youtube.com/@hadialmanca</footer>
